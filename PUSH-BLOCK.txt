@@ -1,0 +1,14 @@
+京都産業 TestFlight用 1行ブロック（更新版・2026-12-31）
+康裕のPCの PowerShell に下の1行をそのまま貼るだけ。これが現行版。
+旧パッケージ kyoto-sangyo-update-20261230.zip は使わないこと（do-not-use）。
+
+前提：
+- kyoto-sangyo-update-20261231.zip を Downloads に置くこと。
+- gh（GitHub CLI）にログイン済みであること。Secrets は登録済みなので再登録は不要。
+- この1行の仕事：展開 → push → workflow Run 起動まで全部。
+  リポジトリには既に履歴があるため、展開フォルダから新規に commit し、
+  中身（ツリー）を丸ごと main に反映する force push を使う。
+- 途中で失敗したらその場で止まり、失敗したステップ名が表示される。
+  最後に「KYOTO SANGYO UPDATE 20261231 ALL SUCCESS + RUN STARTED」が出たら全部成功。
+
+$ErrorActionPreference="Stop"; cd $env:USERPROFILE; $zip="$env:USERPROFILE\Downloads\kyoto-sangyo-update-20261231.zip"; if(!(Test-Path $zip)){throw "package zip not in Downloads"}; $dir="$env:USERPROFILE\kyoto-sangyo-push"; if(Test-Path $dir){Remove-Item $dir -Recurse -Force}; Expand-Archive $zip -DestinationPath $dir; if(!(Test-Path "$dir\index.html")){throw "expand failed"}; cd $dir; git init -b main | Out-Null; if($LASTEXITCODE){throw "git init failed"}; git remote add origin https://github.com/yasuhiro0602/KYOTO-SANGYO.git; if($LASTEXITCODE){throw "remote add failed"}; git add -A; if($LASTEXITCODE){throw "git add failed"}; git commit -m "Kyoto Sangyo update 2026-12-31: intensive row stacking + course identity dedupe, GoogleService-Info.plist bundled in app, AppDelegate URL/push forwarding, splash navy window" | Out-Null; if($LASTEXITCODE){throw "commit failed"}; git push -u --force origin main; if($LASTEXITCODE){throw "push failed"}; gh workflow run "iOS release (signed IPA)" --repo yasuhiro0602/KYOTO-SANGYO; if($LASTEXITCODE){throw "workflow run failed"}; "KYOTO SANGYO UPDATE 20261231 ALL SUCCESS + RUN STARTED"
